@@ -1,10 +1,10 @@
 import subprocess
 import sys, os
-from svgpathtools import parse_path, QuadraticBezier, CubicBezier, Line, Arc
+# from svgpathtools import parse_path, QuadraticBezier, CubicBezier, Line, Arc
 
 import time
 
-EXT_ARGS = []
+EXT_ARGS = sys.argv[1:]
 
 UPSCALE_ARGS = "input swipe 120 200 120 0 50"
 
@@ -54,6 +54,7 @@ def send_command(command: str, wait: bool = True):
 def exec_command(wait: bool = True):
     """执行命令"""
     send_command(";".join(swipe_command_buffer), wait)
+    swipe_command_buffer.clear()
 
 def add_command(command: str):
     """添加命令"""
@@ -164,9 +165,9 @@ def pad_move_to(x:float, y:float):
     y_pad = int(((1024-y) / 1024) * pad_size[1]) + pad_offset[1]
     move_to(x_pad, y_pad)
 
-# 绘制SVG曲线段
+# 绘制SVG路径
+"""
 def draw_svg_path(path: str):
-    """绘制SVG路径"""
     path = parse_path(path)
     step = 1
     pad_is_down:bool = False
@@ -195,6 +196,7 @@ def draw_svg_path(path: str):
                 pad_move_to(pt.real, pt.imag)
 
     touch_up()
+"""
             
 # 绘制medians
 def draw_medians(medians: list[list[list[float]]]):
@@ -220,8 +222,12 @@ def draw_medians_fast(medians: list[list[list[float]]]):
 # 写一个汉字
 def write_hanzi(char: str):
     """写一个汉字"""
-    styles: list[str] = hanzi_graphs[char]['strokes']
-    medians: list[list[list[float]]] = hanzi_graphs[char]['medians']
+    try:
+        styles: list[str] = hanzi_graphs[char]['strokes']
+        medians: list[list[list[float]]] = hanzi_graphs[char]['medians']
+    except Exception as e:
+        print(e)
+        return
     print(medians)
     # for style in styles:
     #     draw_svg_path(style)
@@ -234,4 +240,10 @@ def write_hanzi(char: str):
 # click(*write_pos, False)
 # test_A()
 # delete()
-write_hanzi("我")
+while True:
+    s = input("> ")
+    if not s: break
+    write_hanzi(s[0])
+    for c in s[1:]:
+        time.sleep(1.5)
+        write_hanzi(c)
